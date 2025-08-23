@@ -1,0 +1,33 @@
+<% layout("./layouts/boilerplate") -%>
+<body>
+  <div class="container my-4">
+    <h1>All listings</h1>
+
+   <div class="row g-4">
+  <% for (let listing of alllistings) { %>
+    
+    <div class="col-lg-3 col-md-4 col-sm-6">
+      <div class="card h-70">
+         <a href="/listings/<%= listing._id %>"  class="atag">
+        <img src="<%= listing.image %>" class="card-img-top"style="height:20rem" alt="...">
+         <div class="card-img-overlay"></div>
+        <div class="card-body">
+          <h5 class="card-title"><b><%= listing.title %></b></h5>
+          <p class="card-text">
+            ₹<%= listing.price.toLocaleString("en-IN") %>
+          </p>
+         </a>
+        </div>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+
+    <form method="get" action="/listings/new" class="mt-4">
+      <button class="btn btn-success">Create New Listing</button>
+    </form>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>

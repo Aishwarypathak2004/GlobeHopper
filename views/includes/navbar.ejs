@@ -18,6 +18,14 @@
           <a class="nav-link active" href="/">Home</a>
           <a class="nav-link" href="/listings">All listings</a>
           <a class="nav-link" href="/listings/new">Add new listing</a>
+          <% if(!currUser){ %>
+          <a class="nav-link active" href="/signup">Sign up</a>
+          <a class="nav-link" href="/login">Login</a>
+          <% } %>
+          <% if(currUser){ %>
+          <a class="nav-link" href="/logout">logout</a>
+          <% } %>
+        
         </div>
       </div>
     </div>

@@ -1,14 +1,25 @@
 const express=require("express");
 const app=express();
 const mongoose=require("mongoose");
-const listing=require("./models.js/listings.js")
+const ExpressError=require("./utils/expresserror.js");
 const path=require("path");
 const ejsMate = require("ejs-mate");  
 const methodOverride=require("method-override");
 const mongo_url="mongodb://127.0.0.1:27017/globehopper";
+const session=require("express-session")
+const listingreviewsRoutes=require("./routes/reviews.js")
+ const listingsRoutes=require("./routes/listing.js");
+const flash=require("connect-flash");
+const passport=require("passport");
+const LocalStrategy=require("passport-local");
+const User=require("./models.js/user.js")
+const userRoutes=require("./routes/user.js");
 
- 
-async function main() {
+
+
+
+
+ async function main() {
   await mongoose.connect(mongo_url);
 
   // use `await mongoose.connect('mongodb://user:password@127.0.0.1:27017/test');` if your database has auth enabled
@@ -22,82 +33,78 @@ app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname,"/public")))
 
+const sessionOptions={
+  secret:"mysupersecretcode",
+  resave:false,
+  saveUninitialized:true,
+  Cookie:{
+    expires: Date.now() + 7*24*60*60*1000,
+    maxAge: 7*24*60*60*1000,
+    httpOnly:true,
+  }
+};
+app.use(session(sessionOptions));
+app.use(flash());
+
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use(new LocalStrategy(User.authenticate()))
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
+
+
+
+
+
+
+
+
+
+
+ app.use((req,res,next)=>{
+
+  res.locals.success=req.flash("success")
+  res.locals.error=req.flash("error")
+  res.locals.currUser=req.user
+  next();
+ })
+
+// app.get("/demouser",async(req,res)=>{
+
+//   let fakeUser=new User({
+//     email:"fakeruser@gmail.com",
+//     username:"FakestUser"
+//   })
+//  let registeredUser= await  User.register(fakeUser,"helloworld");
+//  res.send(registeredUser)
+// })
+
+
+
+
+app.use("/listings/:id/reviews",listingreviewsRoutes);
+
+app.use("/listings",listingsRoutes);
+app.use("/",userRoutes);
 app.get("/",(req,res)=>{
 
     res.redirect("/listings")
 
 })
-// app.get("/testlisting",async(req,res)=>{
-
-//   let sampleListing = new listing({
-//     title:"My New Villa",
-//     description:"By the beach",
-//     price:1200,
-//     location:"calangute, Goa",
-//     country:"India",
-//   })
-
-//    await sampleListing.save()
-//    console.log("success")
-//    res.send("successful testing")
 
 
 
 
-//     })
 
-app.get("/listings",async(req,res)=>{
-  let alllistings= await listing.find({})
-  res.render("./listings/index.ejs",{alllistings})
-})
+app.use((req, res, next) => {
+    next(new ExpressError(404, "Page not found!"));
+});
 
-app.get("/listings/new",(req,res)=>{
-  res.render("./listings/new.ejs");
-})
-
-app.get("/listings/:id",async(req,res)=>{
-
-  let {id}=req.params;
-  const listings= await listing.findById(id);
-  res.render("./listings/show.ejs",{listings})
-
-
-
-})
-app.post("/listings",async(req,res)=>{
-const newlisting=new listing(req.body.listing);
- await  newlisting.save()
- res.redirect("/listings")
-})
-
-app.get("/listings/:id/edit",async(req,res)=>{
-
-       let {id}=req.params;
-  const listings= await listing.findById(id);
-  res.render("./listings/edit.ejs",{listings});
-
-})
-
-app.put("/listings/:id",async(req,res)=>{
-
-
-  let {id}=req.params;
-  await listing.findByIdAndUpdate(id, {...req.body.listing})
-  
-    res.redirect("/listings");
-
-
-})
-
-app.delete("/listings/:id",async(req,res)=>{
-    let {id}=req.params;
-
-    await listing.findByIdAndDelete(id);
-    res.redirect("/listings");
-  
-
-})
-
+app.use((err, req, res, next) => {
+    let { statusCode = 500, message = "Something went wrong!" } = err;
+    res.status(statusCode).render("./listings/error.ejs", { message });
+});
 
 
 

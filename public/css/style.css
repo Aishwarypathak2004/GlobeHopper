@@ -101,3 +101,12 @@ body{
 .show-img{
     height: 30vh !important;
 }
+
+.reviewcard{
+    border: 2px solid rgb(200, 200, 200) !important;
+
+}
+.crd{
+    margin-left: 1rem !important;
+    margin-top: 1rem !important;
+}
